@@ -1,5 +1,5 @@
 // API配置
-const API_BASE_URL = 'https://homepage-manage.xiahui780829.workers.dev';
+const API_BASE_URL = 'https://manage.rexwen.cc.cd';
 
 // GitHub用户名将从API获取
 let GITHUB_USERNAME = 'IonRh'; // 默认值，将被API数据覆盖
