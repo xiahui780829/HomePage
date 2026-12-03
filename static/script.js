@@ -8,6 +8,10 @@ let GITHUB_USERNAME = 'IonRh'; // 默认值，将被API数据覆盖
 let FEATURE_ICE = false;   // 夏日空调
 let FEATURE_THEMA = false; // 背景切换
 
+// 贡献图缓存，用于窗口尺寸变化时重新适配
+let lastContributionData = null;
+let lastContributionSource = 'unknown';
+
 
 //GitHub贡献图
 async function fetchGitHubContributions(username) {
@@ -411,10 +415,27 @@ function organizeDataByWeeks(contributions) {
     return weeks;
 }
 
+// 根据可用宽度计算贡献格子尺寸，避免图表撑破容器
+function getContributionCellSize(container, weekCount) {
+    const maxCell = 14;
+    const minCell = 5;
+    const available = (container && container.clientWidth) ? container.clientWidth : 600;
+    const weekLabelWidth = 22;
+    const gap = 3;
+    const weeks = Math.max(weekCount || 1, 1);
+    const usable = available - weekLabelWidth - gap - (weeks - 1) * gap;
+    const size = Math.floor(usable / weeks);
+    return Math.max(minCell, Math.min(maxCell, size));
+}
+
 // 更新贡献图表
 function updateContributionChart(contributions, dataSource = 'unknown') {
     const chartContainer = document.getElementById('contribution-chart');
     if (!chartContainer) return;
+
+    // 缓存数据，窗口尺寸变化时可重新适配
+    lastContributionData = contributions;
+    lastContributionSource = dataSource;
     
     // 检测是否为移动设备
     const isMobile = window.innerWidth <= 768;
@@ -455,8 +476,11 @@ function updateContributionChart(contributions, dataSource = 'unknown') {
         }
     }
     
+    // 根据容器宽度计算格子尺寸，确保图表不超出卡片
+    const cellSizePx = getContributionCellSize(chartContainer, weeklyData.length);
+    
     // 创建月份标签
-    const monthLabels = createMonthLabels(weeklyData);
+    const monthLabels = createMonthLabels(weeklyData, cellSizePx);
     chartContainer.appendChild(monthLabels);
     
     // 创建贡献格子容器
@@ -471,16 +495,16 @@ function updateContributionChart(contributions, dataSource = 'unknown') {
     const grid = document.createElement('div');
     grid.className = 'contribution-grid';
     
-    // 设置网格列数为实际周数，根据屏幕大小调整
-    const isSmallMobile = window.innerWidth <= 480;
-    const cellSize = isSmallMobile ? '9px' : '14px';
-    grid.style.gridTemplateColumns = `repeat(${weeklyData.length}, ${cellSize})`;
+    // 设置网格列数为实际周数，格子尺寸随容器宽度自适应
+    grid.style.gridTemplateColumns = `repeat(${weeklyData.length}, ${cellSizePx}px)`;
     
     // 按周填充数据
     weeklyData.forEach((week, weekIndex) => {
         week.forEach((day, dayIndex) => {
             const cell = document.createElement('div');
             cell.className = `contribution-cell level-${day.level}`;
+            cell.style.width = `${cellSizePx}px`;
+            cell.style.height = `${cellSizePx}px`;
             cell.title = `${day.date}: ${day.count} 次贡献`;
             cell.setAttribute('data-count', day.count);
             cell.setAttribute('data-date', day.date);
@@ -577,7 +601,7 @@ function createContributionSummary(contributions) {
 }
 
 // 创建月份标签
-function createMonthLabels(weeklyData) {
+function createMonthLabels(weeklyData, cellSizePx = 14) {
     const monthsContainer = document.createElement('div');
     monthsContainer.className = 'month-labels';
     
@@ -607,12 +631,10 @@ function createMonthLabels(weeklyData) {
     });
     
     // 创建月份标签容器，宽度与网格对应
-    const isSmallMobile = window.innerWidth <= 480;
-    const cellSize = isSmallMobile ? '9px' : '14px';
-    const labelSize = isSmallMobile ? '18px' : '22px';
+    const labelSize = '22px';
     
     monthsContainer.style.display = 'grid';
-    monthsContainer.style.gridTemplateColumns = `${labelSize} repeat(${weeklyData.length}, ${cellSize})`;
+    monthsContainer.style.gridTemplateColumns = `${labelSize} repeat(${weeklyData.length}, ${cellSizePx}px)`;
     monthsContainer.style.gap = '3px';
     monthsContainer.style.marginBottom = '8px';
     
@@ -2433,7 +2455,17 @@ function detectDevTools() {
          socialLinksWrap.appendChild(toggleLink);
      }
  
-     // 初始化切换逻辑（确保有按钮时再绑定事件）
-     initBackgroundToggle();
- }
+    // 初始化切换逻辑（确保有按钮时再绑定事件）
+    initBackgroundToggle();
+}
+
+// 窗口尺寸变化时重新适配贡献图，避免内容溢出
+let contributionResizeTimer = null;
+window.addEventListener('resize', () => {
+    clearTimeout(contributionResizeTimer);
+    contributionResizeTimer = setTimeout(() => {
+        if (!lastContributionData || window.innerWidth <= 768) return;
+        updateContributionChart(lastContributionData, lastContributionSource);
+    }, 200);
+});
 
