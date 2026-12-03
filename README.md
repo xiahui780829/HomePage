@@ -1,7 +1,5 @@
 # 🏠 个人主页项目
 
-交流群聊：https://t.me/IonMagic
-
 一个使用原生 HTML、CSS、JavaScript 构建的个人主页项目，无需任何框架依赖，轻量高效。包含前端展示页面和后台管理系统，让你轻松定制属于自己的个人主页。
 
 ## 🌟 项目特色
@@ -14,8 +12,8 @@
 
 ## 🌐 在线演示
 
-- **前端展示页面：** http://home.loadke.tech/
-- **后台管理系统：** https://divine-pine-fef2.likhappy.workers.dev/manage
+- **前端展示页面：** https://www.rexwen.cc.cd
+- **后台管理系统：** https://manage.rexwen.cc.cd/manage
 
 ## 🚀 部署教程
 
