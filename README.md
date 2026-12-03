@@ -12,8 +12,8 @@
 
 ## 🌐 在线演示
 
-- **前端展示页面：** http://home.loadke.tech/
-- **后台管理系统：** https://divine-pine-fef2.likhappy.workers.dev/manage
+- **前端展示页面：** https://www.rexwen.cc.cd
+- **后台管理系统：** https://manage.rexwen.cc.cd/manage
 
 ## 🚀 部署教程
 
