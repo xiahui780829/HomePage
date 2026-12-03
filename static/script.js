@@ -1575,34 +1575,77 @@ function updateSkillsFromAPI(skillsData) {
     });
 }
 
-// 更新社交链接
+// 根据图标类名或链接地址生成显示名称
+function getSocialLabel(social) {
+    if (social.name) return social.name;
+    const ico = social.ico || '';
+    if (/github/i.test(ico)) return 'GitHub';
+    if (/telegram|paper-plane/i.test(ico)) return 'Telegram';
+    if (/envelope|mail/i.test(ico)) return '邮箱';
+    if (/twitter|fa-x-twitter/i.test(ico)) return 'Twitter';
+    try {
+        const host = new URL(social.url).hostname.replace(/^www\./, '');
+        const name = host.split('.')[0];
+        return name.charAt(0).toUpperCase() + name.slice(1);
+    } catch (e) {
+        return '链接';
+    }
+}
+
+// 更新社交链接（头像下方图标 + 左下角链接区）
 function updateSocialLinksFromAPI(socialData) {
-    if (!socialData || !Array.isArray(socialData)) return;
+    // 后台未配置时保留页面中的默认链接
+    if (!socialData || !Array.isArray(socialData) || socialData.length === 0) return;
+
+    const validSocials = socialData.filter(social => social && social.url);
+    if (validSocials.length === 0) return;
     
     const socialLinks = document.querySelector('.social-links');
-    if (!socialLinks) return;
+    if (socialLinks) {
+        // 保留最后一个链接（夏日空调），只替换前面的社交链接
+        const lastLink = socialLinks.querySelector('a[onclick]');
+        socialLinks.innerHTML = '';
+        
+        validSocials.forEach(social => {
+            const link = document.createElement('a');
+            link.href = social.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            const icon = document.createElement('i');
+            icon.className = social.ico || 'fas fa-link';
+            link.appendChild(icon);
+            socialLinks.appendChild(link);
+        });
+        
+        // 重新添加夏日空调链接（仅在开关开启时）
+        if (lastLink && FEATURE_ICE) {
+            socialLinks.appendChild(lastLink);
+        }
+        
+        // 添加背景切换按钮到社交链接区域（仅在开关开启时）
+        if (FEATURE_THEMA) {
+            addBackgroundToggleToSocial();
+        }
+    }
     
-    // 保留最后一个链接（夏日空调），只替换前面的社交链接
-    const lastLink = socialLinks.querySelector('a[onclick]');
-    socialLinks.innerHTML = '';
-    
-    socialData.forEach(social => {
+    // 同步更新左下角链接区
+    const quickLinksGrid = document.querySelector('.quick-links-grid');
+    if (!quickLinksGrid) return;
+    quickLinksGrid.innerHTML = '';
+    validSocials.forEach(social => {
         const link = document.createElement('a');
+        link.className = 'quick-link';
         link.href = social.url;
         link.target = '_blank';
-        link.innerHTML = `<i class="${social.ico}"></i>`;
-        socialLinks.appendChild(link);
+        link.rel = 'noopener noreferrer';
+        const icon = document.createElement('i');
+        icon.className = social.ico || 'fas fa-link';
+        const label = document.createElement('span');
+        label.textContent = getSocialLabel(social);
+        link.appendChild(icon);
+        link.appendChild(label);
+        quickLinksGrid.appendChild(link);
     });
-    
-    // 重新添加夏日空调链接（仅在开关开启时）
-    if (lastLink && FEATURE_ICE) {
-        socialLinks.appendChild(lastLink);
-    }
-    
-    // 添加背景切换按钮到社交链接区域（仅在开关开启时）
-    if (FEATURE_THEMA) {
-        addBackgroundToggleToSocial();
-    }
 }
 const terData = ['aHR0cHM6Ly9ibG9nLmxvYWRrZS50ZWNoLw=='];
 function loterData() {
