@@ -938,8 +938,8 @@ function getManagementPage() {
                     placeholder="项目名称" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <input type="text" value="\${item.url}" onchange="updateProjectUrl(\${index}, this.value)" 
                     placeholder="项目链接" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
-             <input type="text" value="\${item.icon}" onchange="updateProjectIcon(\${index}, this.value)" 
-                    placeholder="图标" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
+             <input type="text" value="\${item.icon}" data-project-icon-index="\${index}" oninput="updateProjectIcon(\${index}, this.value)"
+                    placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <button onclick="removeProject(\${index})" 
                      class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs whitespace-nowrap">
                <i class="fas fa-trash mr-1"></i>删除
@@ -965,8 +965,8 @@ function getManagementPage() {
                     placeholder="站点名称" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <input type="text" value="\${item.url}" onchange="updateSiteUrl(\${index}, this.value)" 
                     placeholder="站点链接" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
-             <input type="text" value="\${item.icon}" onchange="updateSiteIcon(\${index}, this.value)" 
-                    placeholder="图标" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
+             <input type="text" value="\${item.icon}" data-site-icon-index="\${index}" oninput="updateSiteIcon(\${index}, this.value)"
+                    placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <button onclick="removeSite(\${index})" 
                      class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs whitespace-nowrap">
                <i class="fas fa-trash mr-1"></i>删除
@@ -990,8 +990,8 @@ function getManagementPage() {
           <div class="flex gap-3">
             <input type="text" value="\${item.name}" onchange="updateSkillName(\${index}, this.value)" 
                    placeholder="技能名称" class="form-input flex-1 px-2 py-1 rounded text-sm">
-            <input type="text" value="\${item.icon}" onchange="updateSkillIcon(\${index}, this.value)" 
-                   placeholder="图标" class="form-input flex-1 px-2 py-1 rounded text-sm">
+            <input type="text" value="\${item.icon}" data-skill-icon-index="\${index}" oninput="updateSkillIcon(\${index}, this.value)"
+                   placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 px-2 py-1 rounded text-sm">
             <button onclick="removeSkill(\${index})" 
                     class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs">
               <i class="fas fa-trash"></i>
@@ -1013,8 +1013,8 @@ function getManagementPage() {
           <div class="flex gap-3">
             <input type="text" value="\${item.url}" onchange="updateSocialUrl(\${index}, this.value)" 
                    placeholder="链接地址" class="form-input flex-1 px-2 py-1 rounded text-sm">
-            <input type="text" value="\${item.ico}" onchange="updateSocialIcon(\${index}, this.value)" 
-                   placeholder="图标类名" class="form-input flex-1 px-2 py-1 rounded text-sm">
+            <input type="text" value="\${item.ico}" data-social-icon-index="\${index}" oninput="updateSocialIcon(\${index}, this.value)"
+                   placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 px-2 py-1 rounded text-sm">
             <button onclick="removeSocial(\${index})" 
                     class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs">
               <i class="fas fa-trash"></i>
@@ -1158,8 +1158,24 @@ function getManagementPage() {
       renderTags(currentData.data.tagsData);
     }
   
+    // 保存前直接从输入框同步图标，避免输入事件未触发时丢失修改
+    function syncIconInputs(attribute, collection, field) {
+      if (!Array.isArray(collection)) return;
+      document.querySelectorAll('[' + attribute + ']').forEach(input => {
+        const index = Number(input.getAttribute(attribute));
+        if (Number.isInteger(index) && collection[index]) {
+          collection[index][field] = input.value.trim();
+        }
+      });
+    }
+
         // 收集表单数据
     function collectFormData() {
+      syncIconInputs('data-project-icon-index', currentData.data.projectsData, 'icon');
+      syncIconInputs('data-site-icon-index', currentData.data.sitesData, 'icon');
+      syncIconInputs('data-skill-icon-index', currentData.data.skillsData, 'icon');
+      syncIconInputs('data-social-icon-index', currentData.data.socialData, 'ico');
+
       currentData.data.github = document.getElementById('github').value;
       currentData.data.web_info = {
         title: document.getElementById('webTitle').value,
@@ -1207,6 +1223,9 @@ function getManagementPage() {
           body: JSON.stringify(currentData)
         });
         const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || '保存请求失败（HTTP ' + response.status + '）');
+        }
         
         statusEl.textContent = '保存成功';
         statusEl.className = 'ml-2 font-medium text-green-600';
@@ -1270,6 +1289,9 @@ function getManagementPage() {
           body: JSON.stringify(data)
         });
         const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || '保存请求失败（HTTP ' + response.status + '）');
+        }
         
         showNotification('JSON保存成功', 'success');
         currentData = data;

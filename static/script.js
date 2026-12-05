@@ -1513,6 +1513,29 @@ function updateTimelineFromAPI(timelineData) {
     });
 }
 
+// 创建图标元素：同时支持 Font Awesome 类名、图片 URL 和空图标回退
+function createIconElement(iconValue, label = '链接图标') {
+    const icon = typeof iconValue === 'string' ? iconValue.trim() : '';
+    const isImage = /^(?:https?:\/\/|data:image\/|\.\.?\/)/i.test(icon) ||
+        /\.(?:avif|gif|ico|jpe?g|png|svg|webp)(?:[?#].*)?$/i.test(icon);
+    const isFontAwesome = !isImage && (icon.startsWith('fa') || icon.includes('fa-'));
+
+    if (icon && !isFontAwesome) {
+        const image = document.createElement('img');
+        image.src = icon;
+        image.alt = label;
+        image.addEventListener('error', () => {
+            image.replaceWith(createIconElement('', label));
+        }, { once: true });
+        return image;
+    }
+
+    const fontIcon = document.createElement('i');
+    fontIcon.className = icon || 'fas fa-link';
+    fontIcon.setAttribute('aria-hidden', 'true');
+    return fontIcon;
+}
+
 // 更新项目展示
 function updateProjects(projectsData) {
     if (!projectsData || !Array.isArray(projectsData)) return;
@@ -1529,18 +1552,14 @@ function updateProjects(projectsData) {
         projectLink.className = 'project-link btn-effect';
         projectLink.innerHTML = `
             <div class="project-card">
-                <div class="project-icon">
-                    ${(project.icon.startsWith('fa') || project.icon.includes('fa-')) ? 
-                        `<i class="${project.icon}"></i>` : 
-                        `<img src="${project.icon}" alt="${project.name}">`
-                    }
-                </div>
+                <div class="project-icon"></div>
                 <div class="project-info">
                     <h3>${project.name}</h3>
                     <p>${project.desc}</p>
                 </div>
             </div>
         `;
+        projectLink.querySelector('.project-icon').appendChild(createIconElement(project.icon, project.name));
         projectsGrid.appendChild(projectLink);
     });
 }
@@ -1561,18 +1580,14 @@ function updateSites(sitesData) {
         siteLink.className = 'site-link btn-effect';
         siteLink.innerHTML = `
             <div class="site-card">
-                <div class="site-icon">
-                    ${(site.icon.startsWith('fa') || site.icon.includes('fa-')) ? 
-                        `<i class="${site.icon}"></i>` : 
-                        `<img src="${site.icon}" alt="${site.name}">`
-                    }
-                </div>
+                <div class="site-icon"></div>
                 <div class="site-info">
                     <h3>${site.name}</h3>
                     <p>${site.desc}</p>
                 </div>
             </div>
         `;
+        siteLink.querySelector('.site-icon').appendChild(createIconElement(site.icon, site.name));
         sitesGrid.appendChild(siteLink);
     });
 }
@@ -1590,9 +1605,7 @@ function updateSkillsFromAPI(skillsData) {
         const skillIcon = document.createElement('div');
         skillIcon.className = 'skill-icon';
         skillIcon.title = skill.name;
-        skillIcon.innerHTML = (skill.icon.startsWith('fa') || skill.icon.includes('fa-')) ? 
-            `<i class="${skill.icon}"></i>` : 
-            `<img src="${skill.icon}" alt="${skill.name}">`;
+        skillIcon.appendChild(createIconElement(skill.icon, skill.name));
         skillsIcons.appendChild(skillIcon);
     });
 }
@@ -1633,8 +1646,7 @@ function updateSocialLinksFromAPI(socialData) {
             link.href = social.url;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            const icon = document.createElement('i');
-            icon.className = social.ico || 'fas fa-link';
+            const icon = createIconElement(social.ico, getSocialLabel(social));
             link.appendChild(icon);
             socialLinks.appendChild(link);
         });
@@ -1660,8 +1672,7 @@ function updateSocialLinksFromAPI(socialData) {
         link.href = social.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        const icon = document.createElement('i');
-        icon.className = social.ico || 'fas fa-link';
+        const icon = createIconElement(social.ico, getSocialLabel(social));
         const label = document.createElement('span');
         label.textContent = getSocialLabel(social);
         link.appendChild(icon);
