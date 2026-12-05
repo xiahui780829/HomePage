@@ -5,10 +5,28 @@
 }
 
 body {
+    /* 浅色模式配色（深色模式在 body.dark-background 内覆盖） */
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent: #1d4ed8;
+    --accent-pink: #be185d;
+    --icon-color: #1e293b;
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-strong: rgba(255, 255, 255, 0.9);
+    --surface-hover: rgba(255, 255, 255, 0.98);
+    --surface-border: rgba(15, 23, 42, 0.12);
+    --surface-shadow: 0 8px 32px rgba(15, 23, 42, 0.12);
+    --cell-empty: rgba(15, 23, 42, 0.06);
+    --tag-bg: rgba(255, 255, 255, 0.75);
+    --tag-border: rgba(15, 23, 42, 0.12);
+    --veil: rgba(255, 255, 255, 0.25);
+
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     min-height: 100vh;
-    color: #fff;
+    color: var(--text-primary);
     overflow-x: hidden;
+    background-color: #eef2f7;
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -22,7 +40,7 @@ body::before {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--veil);
     backdrop-filter: blur(20px);
     z-index: -1;
     pointer-events: none;
@@ -42,14 +60,14 @@ body::before {
 
 /* 左侧边栏 */
 .sidebar {
-    background: rgb(255 255 255 / 4%);
+    background: var(--surface);
     backdrop-filter: blur(25px);
     border-radius: 20px;
     padding: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid var(--surface-border);
     height: fit-content;
     min-width: 0;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--surface-shadow);
 }
 
 .profile-section {
@@ -67,7 +85,7 @@ body::before {
     width: 120px;
     height: 120px;
     border-radius: 50%;
-    border: 4px solid rgba(255, 255, 255, 0.3);
+    border: 4px solid var(--surface-border);
     object-fit: cover;
 }
 
@@ -123,12 +141,12 @@ body::before {
 }
 
 .highlight-blue {
-    color: #74b9ff;
+    color: var(--accent);
     font-weight: 600;
 }
 
 .highlight-pink {
-    color: #fd79a8;
+    color: var(--accent-pink);
     font-weight: 600;
 }
 
@@ -142,21 +160,21 @@ body::before {
 .social-links a {
     width: 40px;
     height: 40px;
-    background: rgb(255 255 255 / 4%);
+    background: var(--surface);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    color: var(--icon-color);
     text-decoration: none;
     transition: all 0.3s ease;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid var(--surface-border);
     backdrop-filter: blur(15px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--surface-shadow);
 }
 
 .social-links a:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--surface-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
@@ -199,19 +217,19 @@ body::before {
 }
 
 .tag {
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
     border-radius: 15px;
     padding: 5px 12px;
     font-size: 12px;
-    color: #fff;
+    color: var(--text-primary);
     backdrop-filter: blur(15px);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 /* 时间线 */
 .timeline-section {
-    border-left: 2px solid rgba(255, 255, 255, 0.3);
+    border-left: 2px solid var(--surface-border);
     padding-left: 20px;
     margin-left: 10px;
 }
@@ -227,9 +245,9 @@ body::before {
     top: 3px;
     width: 8px;
     height: 8px;
-    background: #74b9ff;
+    background: var(--accent);
     border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid var(--surface-border);
 }
 
 .timeline-title {
@@ -253,15 +271,15 @@ body::before {
 
 /* GitHub 贡献统计 - 带背景框的简洁样式 */
 .github-stats {
-    background: rgb(255 255 255 / 4%);
+    background: var(--surface);
     backdrop-filter: blur(25px);
     border-radius: 20px;
     padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid var(--surface-border);
     display: flex;
     flex-direction: column;
     gap: 15px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--surface-shadow);
 }
 
 .stats-line {
@@ -273,19 +291,19 @@ body::before {
 }
 
 .stats-label {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-secondary);
     font-weight: 500;
     min-width: 80px;
     flex-shrink: 0;
 }
 
 .stats-text {
-    color: rgba(255, 255, 255, 0.95);
+    color: var(--text-primary);
     flex: 1;
 }
 
 .highlight-number {
-    color: #74b9ff;
+    color: var(--accent);
     font-weight: 600;
     font-size: 1.1em;
     display: inline-block;
@@ -335,12 +353,12 @@ body::before {
 
 /* GitHub 贡献图样式 */
 .contribution-section {
-    background: rgb(255 255 255 / 4%);
+    background: var(--surface);
     backdrop-filter: blur(25px);
     border-radius: 20px;
     padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-shadow);
     min-width: 0;
 }
 
@@ -384,13 +402,13 @@ body::before {
 .mobile-stat-number {
     font-size: 16px;
     font-weight: 700;
-    color: #74b9ff;
+    color: var(--accent);
     line-height: 1;
 }
 
 .mobile-stat-label {
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-muted);
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -419,8 +437,8 @@ body::before {
 .loading-spinner {
     width: 30px;
     height: 30px;
-    border: 3px solid rgba(255, 255, 255, 0.1);
-    border-top: 3px solid #74b9ff;
+    border: 3px solid var(--cell-empty);
+    border-top: 3px solid var(--accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
@@ -437,7 +455,7 @@ body::before {
 
 .month-label {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-muted);
     text-align: left;
 }
 
@@ -456,7 +474,7 @@ body::before {
 
 .week-label {
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-muted);
     height: 14px;
     line-height: 14px;
     text-align: right;
@@ -491,8 +509,8 @@ body::before {
 }
 
 .contribution-cell.level-0 {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--cell-empty);
+    border: 1px solid var(--surface-border);
 }
 
 .contribution-cell.level-1 {
@@ -526,7 +544,7 @@ body::before {
 
 .legend-label {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-muted);
     margin: 0 5px;
 }
 
@@ -537,8 +555,8 @@ body::before {
 }
 
 .legend-cell.level-0 {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--cell-empty);
+    border: 1px solid var(--surface-border);
 }
 
 .legend-cell.level-1 {
@@ -639,7 +657,7 @@ body::before {
 }
 
 .source-text {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-secondary);
     font-weight: 500;
 }
 
@@ -650,9 +668,9 @@ body::before {
     gap: 15px;
     margin-top: 20px;
     padding: 15px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--surface);
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--surface-border);
 }
 
 .summary-item {
@@ -665,13 +683,13 @@ body::before {
 .summary-number {
     font-size: 18px;
     font-weight: 700;
-    color: #74b9ff;
+    color: var(--accent);
     line-height: 1;
 }
 
 .summary-label {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-muted);
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -741,12 +759,12 @@ body::before {
 
 /* 站点和项目部分 */
 .sites-section, .projects-section, .skills-section {
-    background: rgb(255 255 255 / 4%);
+    background: var(--surface);
     backdrop-filter: blur(25px);
     border-radius: 20px;
     padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-shadow);
     min-width: 0;
 }
 
@@ -766,14 +784,14 @@ body::before {
 }
 
 .site-card, .project-card {
-    background: rgb(255 255 255 / 8%);
+    background: var(--surface-strong);
     backdrop-filter: blur(25px);
     border-radius: 15px;
     padding: 20px;
     display: flex;
     align-items: center;
     gap: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid var(--surface-border);
     transition: all 0.3s ease;
 }
 
@@ -795,7 +813,7 @@ body::before {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--surface-hover);
     opacity: 0;
     transition: opacity 0.3s ease;
     z-index: 1;
@@ -812,10 +830,10 @@ body::before {
 }
 
 .project-link:hover .project-card, .site-link:hover .site-card {
-    background: rgb(255 255 255 / 15%);
+    background: var(--surface-hover);
     transform: translateY(-5px);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-    border-color: rgba(255, 255, 255, 0.4);
+    border-color: var(--accent);
 }
 
 .project-link:hover .project-icon, .site-link:hover .site-icon {
@@ -869,8 +887,8 @@ body::before {
 .skill-icon {
     width: 60px;
     height: 60px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--surface-strong);
+    border: 1px solid var(--surface-border);
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -882,7 +900,7 @@ body::before {
 }
 
 .skill-icon:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--surface-hover);
     transform: translateY(-3px);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
 }
@@ -1073,12 +1091,12 @@ footer::before {
     transform: translateX(-50%);
     width: 60px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    background: linear-gradient(90deg, transparent, var(--surface-border), transparent);
 }
 
 footer p {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-muted);
     font-weight: 400;
     letter-spacing: 0.5px;
     margin: 0;
@@ -1086,7 +1104,7 @@ footer p {
 }
 
 footer a {
-    color: #74b9ff;
+    color: var(--accent);
     text-decoration: none;
     font-weight: 500;
     transition: all 0.3s ease;
@@ -1095,7 +1113,7 @@ footer a {
 }
 
 footer a:hover {
-    color: #ffffff;
+    color: var(--text-primary);
     text-shadow: 0 0 8px rgba(116, 185, 255, 0.6);
 }
 
@@ -1121,25 +1139,25 @@ footer a:hover::after {
     right: 20px;
     width: 50px;
     height: 50px;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--surface-border);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    color: var(--icon-color);
     cursor: pointer;
     transition: all 0.3s ease;
     z-index: 1000;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--surface-shadow);
     font-size: 18px;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .background-toggle:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
 }
 
 .background-toggle:active {
@@ -1147,14 +1165,43 @@ footer a:hover::after {
 }
 
 .background-toggle i {
-    transition: transform 0.3s ease;
+    transition: transform 0.4s ease;
 }
 
 .background-toggle:hover i {
-    transform: rotate(10deg);
+    transform: rotate(20deg) scale(1.1);
 }
 
-/* 黑色背景模式 */
+.background-toggle.is-spinning i {
+    animation: toggle-spin 0.5s ease;
+}
+
+@keyframes toggle-spin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.25); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+/* 深色主题配色：依据实际背景亮度自动切换 */
+body.dark-theme {
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.85);
+    --text-muted: rgba(255, 255, 255, 0.65);
+    --accent: #74b9ff;
+    --accent-pink: #fd79a8;
+    --icon-color: #ffffff;
+    --surface: rgb(255 255 255 / 6%);
+    --surface-strong: rgb(255 255 255 / 12%);
+    --surface-hover: rgb(255 255 255 / 18%);
+    --surface-border: rgba(255, 255, 255, 0.25);
+    --surface-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    --cell-empty: rgba(255, 255, 255, 0.05);
+    --tag-bg: rgba(255, 255, 255, 0.15);
+    --tag-border: rgba(255, 255, 255, 0.3);
+    --veil: rgba(0, 0, 0, 0.3);
+}
+
+/* 纯色深色背景 */
 body.dark-background {
     background: linear-gradient(135deg, 
         rgba(15, 15, 15, 0.95) 0%, 
@@ -1164,10 +1211,6 @@ body.dark-background {
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
-}
-
-body.dark-background::before {
-    background: rgba(0, 0, 0, 0.3);
 }
 
 

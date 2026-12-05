@@ -1177,10 +1177,8 @@ function initSocialLinks() {
         });
     });
     
-    // 添加背景切换按钮到社交链接区域（仅在开关开启时）
-    if (FEATURE_THEMA) {
-        addBackgroundToggleToSocial();
-    }
+    // 确保深浅主题切换按钮始终以悬浮形式存在
+    ensureFloatingToggle();
 }
 
 // 打开iframe显示ice文件夹中的index.html
@@ -1656,10 +1654,8 @@ function updateSocialLinksFromAPI(socialData) {
             socialLinks.appendChild(lastLink);
         }
         
-        // 添加背景切换按钮到社交链接区域（仅在开关开启时）
-        if (FEATURE_THEMA) {
-            addBackgroundToggleToSocial();
-        }
+        // 确保深浅主题切换按钮始终以悬浮形式存在
+        ensureFloatingToggle();
     }
     
     // 同步更新左下角链接区
@@ -1745,7 +1741,15 @@ function updateImages(imagesData) {
             localStorage.setItem('background-info', JSON.stringify(backgroundInfo));
             // 只在非暗色模式下立即设置背景
             if (!document.body.classList.contains('dark-background')) {
-                document.body.style.background = backgroundInfo.background;
+                if (isDarkTheme()) {
+                    document.body.style.background = backgroundInfo.background;
+                } else {
+                    // 浅色模式下叠加白色蒙版，让深色文字依然清晰
+                    document.body.style.background = `
+                        linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(255, 255, 255, 0.75) 100%),
+                        url(${imageItem.bg_image})
+                    `;
+                }
                 document.body.style.backgroundSize = backgroundInfo.backgroundSize;
                 document.body.style.backgroundPosition = backgroundInfo.backgroundPosition;
                 document.body.style.backgroundAttachment = backgroundInfo.backgroundAttachment;
@@ -1984,40 +1988,49 @@ function initContributionAnimation() {
 function initBackgroundToggle() {
     const toggleButton = document.getElementById('background-toggle');
     if (!toggleButton) return;
-    
+
+    // 避免重复绑定
+    if (toggleButton.dataset.toggleBound === '1') {
+        return;
+    }
+    toggleButton.dataset.toggleBound = '1';
+
     // 保存原始背景设置
     let originalBackground = null;
-    
+
     // 检查本地存储的背景模式
     const savedMode = localStorage.getItem('background-mode');
     if (savedMode === 'dark') {
         document.body.classList.add('dark-background');
         removeBodyBackground();
-        updateToggleIcon(true);
+        applyTheme(true);
+    } else {
+        applyTheme(false);
     }
-    
+
     toggleButton.addEventListener('click', function() {
-        const isDark = document.body.classList.contains('dark-background');
-        
-        if (isDark) {
-            // 切换到图片背景
-            document.body.classList.remove('dark-background');
-            restoreBodyBackground();
-            localStorage.setItem('background-mode', 'image');
-            updateToggleIcon(false);
-        } else {
-            // 切换到黑色背景
+        const goingDark = !isDarkTheme();
+
+        // 先切换主题配色，再恢复背景，保证背景与文字主题一致
+        applyTheme(goingDark);
+
+        if (goingDark) {
+            // 切换到深色背景
             document.body.classList.add('dark-background');
             removeBodyBackground();
             localStorage.setItem('background-mode', 'dark');
-            updateToggleIcon(true);
+        } else {
+            // 切换到浅色背景
+            document.body.classList.remove('dark-background');
+            restoreBodyBackground();
+            localStorage.setItem('background-mode', 'image');
         }
-        
+
         // 添加切换动画效果
-        toggleButton.style.transform = 'scale(0.8) rotate(180deg)';
+        toggleButton.classList.add('is-spinning');
         setTimeout(() => {
-            toggleButton.style.transform = 'scale(1) rotate(0deg)';
-        }, 200);
+            toggleButton.classList.remove('is-spinning');
+        }, 520);
     });
     
     // 移除body背景
@@ -2053,6 +2066,15 @@ function initBackgroundToggle() {
             }
         }
         
+        // 浅色模式：始终使用浅色渐变，保证深色文字清晰可读
+        if (!isDarkTheme()) {
+            document.body.style.background = LIGHT_BACKGROUND;
+            document.body.style.backgroundSize = 'cover';
+            document.body.style.backgroundPosition = 'center';
+            document.body.style.backgroundAttachment = 'fixed';
+            return;
+        }
+
         // 如果有保存的背景信息，使用它
         if (backgroundToRestore) {
             document.body.style.background = backgroundToRestore.background;
@@ -2077,57 +2099,59 @@ function initBackgroundToggle() {
     }
 }
 
+// 浅色模式使用的背景渐变
+const LIGHT_BACKGROUND = `
+    linear-gradient(135deg, #f8fafc 0%, #eef2f7 50%, #e2e8f0 100%)
+`;
+
+// 应用主题：深色 / 浅色
+// 深色 = 保留原有的深色玻璃拟态风格；浅色 = 深色文字配浅色卡片
+function applyTheme(isDark) {
+    document.body.classList.toggle('dark-theme', isDark);
+    document.body.classList.toggle('light-theme', !isDark);
+    updateToggleIcon(isDark);
+    return isDark;
+}
+
+// 当前是否为深色主题
+function isDarkTheme() {
+    return document.body.classList.contains('dark-theme');
+}
+
 // 更新切换按钮图标
 function updateToggleIcon(isDark) {
     const toggleButton = document.getElementById('background-toggle');
+    if (!toggleButton) return;
     const icon = toggleButton.querySelector('i');
-    
+    if (!icon) return;
+
     if (isDark) {
         icon.className = 'fas fa-sun';
-        toggleButton.title = '切换到图片背景';
+        toggleButton.title = '切换到浅色模式';
+        toggleButton.setAttribute('aria-label', '切换到浅色模式');
     } else {
         icon.className = 'fas fa-moon';
-        toggleButton.title = '切换到纯色背景';
+        toggleButton.title = '切换到深色模式';
+        toggleButton.setAttribute('aria-label', '切换到深色模式');
     }
 }
 
-// 初始化所有功能
+    // 初始化所有功能
 document.addEventListener('DOMContentLoaded', function() {
     addAnimationStyles();
     addPulseAnimation();
-    
-    // 初始化默认背景（如果不是暗色模式）
+
+    // 检查本地存储的背景模式
     const savedMode = localStorage.getItem('background-mode');
     if (savedMode !== 'dark') {
-        // 尝试从localStorage获取保存的背景信息
-        const savedBackgroundInfo = localStorage.getItem('background-info');
-        let backgroundToSet = null;
-        
-        if (savedBackgroundInfo) {
-            try {
-                backgroundToSet = JSON.parse(savedBackgroundInfo);
-            } catch (e) {
-                console.warn('解析保存的背景信息失败:', e);
-            }
-        }
-        
-        if (backgroundToSet) {
-            // 使用保存的背景信息
-            document.body.style.background = backgroundToSet.background;
-            document.body.style.backgroundSize = backgroundToSet.backgroundSize;
-            document.body.style.backgroundPosition = backgroundToSet.backgroundPosition;
-            document.body.style.backgroundAttachment = backgroundToSet.backgroundAttachment;
-        } else {
-            // 使用默认背景
-            document.body.style.background = `
-                linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.7) 100%)
-            `;
-            document.body.style.backgroundSize = 'cover';
-            document.body.style.backgroundPosition = 'center';
-            document.body.style.backgroundAttachment = 'fixed';
-        }
+        // 浅色模式使用浅色渐变，保证深色文字清晰可读
+        document.body.style.background = LIGHT_BACKGROUND;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
     }
-    
+
+    // 先确定正文配色，再初始化悬浮切换按钮
     initBackgroundToggle();
     
     // 获取访客IP
@@ -2402,72 +2426,29 @@ function detectDevTools() {
     setInterval(checkDevTools, 500);
 }
 
-// 将背景切换功能放入社交那一排
- function addBackgroundToggleToSocial() {
-     const socialLinksWrap = document.querySelector('.social-links');
-     if (!socialLinksWrap) return;
- 
-     // 如果已存在旧的按钮，先移除，避免重复
-     const existing = document.getElementById('background-toggle');
-     if (existing && existing.parentElement) {
-         existing.parentElement.removeChild(existing);
-     }
- 
-     // 创建背景切换"链接"，与其他社交按钮保持一致
-     const toggleLink = document.createElement('a');
-     toggleLink.id = 'background-toggle';
-     toggleLink.href = '#';
-     toggleLink.title = '切换背景模式';
-     toggleLink.innerHTML = '<i class="fas fa-moon"></i>';
- 
-     // 悬停效果与社交链接一致
-     toggleLink.addEventListener('mouseenter', function() {
-         this.style.transform = 'translateY(-5px) scale(1.2) rotate(10deg)';
-         this.style.boxShadow = '0 10px 25px rgba(255, 255, 255, 0.2)';
-     });
-     toggleLink.addEventListener('mouseleave', function() {
-         this.style.transform = 'translateY(0) scale(1) rotate(0deg)';
-         this.style.boxShadow = 'none';
-     });
- 
-     // 点击波纹效果，和其他社交链接一致
-     toggleLink.addEventListener('click', function(e) {
-         e.preventDefault();
-         const ripple = document.createElement('div');
-         ripple.style.cssText = `
-             position: absolute;
-             border-radius: 50%;
-             background: rgba(255, 255, 255, 0.6);
-             transform: scale(0);
-             animation: ripple 0.6s linear;
-             pointer-events: none;
-             left: 50%;
-             top: 50%;
-             width: 20px;
-             height: 20px;
-             margin-left: -10px;
-             margin-top: -10px;
-         `;
-         this.style.position = 'relative';
-         this.appendChild(ripple);
-         setTimeout(() => ripple.remove(), 600);
-     });
- 
-     // 追加到容器中，保证夏日空调链接仍然在最后
-     const lastSpecial = socialLinksWrap.querySelector('a[onclick]');
-     if (lastSpecial) {
-         // 放在夏日空调链接的右边（其后面）
-         if (lastSpecial.nextSibling) {
-             socialLinksWrap.insertBefore(toggleLink, lastSpecial.nextSibling);
-         } else {
-             socialLinksWrap.appendChild(toggleLink);
-         }
-     } else {
-         socialLinksWrap.appendChild(toggleLink);
-     }
- 
-    // 初始化切换逻辑（确保有按钮时再绑定事件）
+// 确保背景切换按钮以独立悬浮按钮的形式存在
+function ensureFloatingToggle() {
+    let toggleButton = document.getElementById('background-toggle');
+
+    if (!toggleButton) {
+        toggleButton = document.createElement('button');
+        toggleButton.id = 'background-toggle';
+        toggleButton.className = 'background-toggle';
+        toggleButton.type = 'button';
+        toggleButton.title = '切换深色 / 浅色模式';
+        toggleButton.setAttribute('aria-label', '切换深色 / 浅色模式');
+        toggleButton.innerHTML = '<i class="fas fa-moon"></i>';
+        document.body.appendChild(toggleButton);
+    }
+
+    // 悬浮在视口右下角，不随页面滚动
+    toggleButton.classList.add('background-toggle');
+    if (toggleButton.parentElement !== document.body) {
+        document.body.appendChild(toggleButton);
+    }
+
     initBackgroundToggle();
+    return toggleButton;
 }
 
 // 窗口尺寸变化时重新适配贡献图，避免内容溢出
