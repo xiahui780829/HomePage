@@ -418,11 +418,6 @@ body::before {
     letter-spacing: 0.5px;
 }
 
-/* 手机端摘要：仅显示统计数字，不显示贡献分布图 */
-.mobile-summary {
-    margin-top: 0;
-}
-
 .contribution-chart {
     position: relative;
     /* padding: 20px 0; */
@@ -1036,12 +1031,10 @@ body::before {
         width: 100%;
     }
 
-    /* 手机端摘要：两列排布 */
-    .contribution-summary.mobile-summary {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        padding: 12px;
-        margin-top: 0;
+    /* 手机端不渲染贡献分布图，折叠容器避免留下空白 */
+    .contribution-chart {
+        min-height: 0;
+        display: none;
     }
 
     /* 移动端统计样式 */
