@@ -463,7 +463,10 @@ function updateContributionChart(contributions, dataSource = 'unknown') {
             const mobileStats = createMobileStats(contributions);
             headerPlaceholder.appendChild(mobileStats);
             
-            // 手机端不显示贡献图，直接返回
+            // 手机端只显示状态栏，不渲染贡献分布图
+            const mobileSummary = createContributionSummary(contributions);
+            mobileSummary.classList.add('mobile-summary');
+            chartContainer.appendChild(mobileSummary);
             return;
         } else {
             // 桌面端：显示原标题，添加图例和数据源信息

@@ -389,7 +389,11 @@ body::before {
 
 /* 手机端统计信息样式 */
 .mobile-contribution-stats {
-    display: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
 }
 
 .mobile-stat-item {
@@ -412,6 +416,11 @@ body::before {
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+}
+
+/* 手机端摘要：仅显示统计数字，不显示贡献分布图 */
+.mobile-summary {
+    margin-top: 0;
 }
 
 .contribution-chart {
@@ -1009,6 +1018,32 @@ body::before {
         backdrop-filter: blur(12px);
     }
     
+    /* 手机端：标题与状态栏分行显示，避免挤在一行 */
+    .contribution-section h2 {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        row-gap: 12px;
+    }
+
+    .contribution-header-placeholder {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+
+    .mobile-contribution-stats {
+        justify-content: flex-start;
+        gap: 18px;
+        width: 100%;
+    }
+
+    /* 手机端摘要：两列排布 */
+    .contribution-summary.mobile-summary {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 12px;
+        margin-top: 0;
+    }
+
     /* 移动端统计样式 */
     .stats-line {
         flex-direction: column;
