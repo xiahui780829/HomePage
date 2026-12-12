@@ -550,6 +550,24 @@ function getManagementPage() {
       .notification.error { background-color: #dc2626; }
       .notification.warning { background-color: #d97706; }
       .notification.info { background-color: #0891b2; }
+      /* 排序：拖拽手柄与排序按钮 */
+      .sortable-item { transition: box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease; }
+      .sortable-item.sort-dragging { opacity: 0.45; }
+      .sortable-item.sort-over { box-shadow: 0 -2px 0 0 #3b82f6; }
+      .sort-handle {
+        cursor: grab;
+        user-select: none;
+        color: #9ca3af;
+        transition: color 0.15s ease;
+      }
+      .sort-handle:hover { color: #4b5563; }
+      .sort-handle:active { cursor: grabbing; }
+      .sort-btn {
+        opacity: 0.55;
+        transition: opacity 0.15s ease, background-color 0.15s ease;
+      }
+      .sortable-item:hover .sort-btn { opacity: 1; }
+      .sort-btn:disabled { opacity: 0.2; cursor: not-allowed; }
     </style>
   </head>
   <body class="bg-gray-50 min-h-screen">
@@ -670,7 +688,7 @@ function getManagementPage() {
               <i class="fas fa-plus mr-1"></i>添加
             </button>
           </div>
-          <div id="timelineList" class="space-y-3"></div>
+          <div id="timelineList" class="space-y-3" data-sort-list="timelineData"></div>
         </div>
   
         <!-- 项目 -->
@@ -681,7 +699,7 @@ function getManagementPage() {
               <i class="fas fa-plus mr-1"></i>添加
             </button>
           </div>
-          <div id="projectsList" class="space-y-3"></div>
+          <div id="projectsList" class="space-y-3" data-sort-list="projectsData"></div>
         </div>
   
         <!-- 站点 -->
@@ -692,7 +710,7 @@ function getManagementPage() {
               <i class="fas fa-plus mr-1"></i>添加
             </button>
           </div>
-          <div id="sitesList" class="space-y-3"></div>
+          <div id="sitesList" class="space-y-3" data-sort-list="sitesData"></div>
         </div>
   
         <!-- 技能 -->
@@ -703,7 +721,7 @@ function getManagementPage() {
               <i class="fas fa-plus mr-1"></i>添加
             </button>
           </div>
-          <div id="skillsList" class="space-y-3"></div>
+          <div id="skillsList" class="space-y-3" data-sort-list="skillsData"></div>
         </div>
   
         <!-- 社交 -->
@@ -714,7 +732,7 @@ function getManagementPage() {
               <i class="fas fa-plus mr-1"></i>添加
             </button>
           </div>
-          <div id="socialList" class="space-y-3"></div>
+          <div id="socialList" class="space-y-3" data-sort-list="socialData"></div>
         </div>
   
         <!-- 标签 -->
@@ -724,7 +742,7 @@ function getManagementPage() {
             <input type="text" id="newTag" placeholder="输入标签名称" class="form-input flex-1 px-3 py-2 rounded">
             <button onclick="addTag()" class="btn px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm">添加</button>
           </div>
-          <div id="tagsList" class="flex flex-wrap gap-2"></div>
+          <div id="tagsList" class="flex flex-wrap gap-2" data-sort-list="tagsData"></div>
         </div>
   
         <!-- 图片 -->
@@ -908,13 +926,24 @@ function getManagementPage() {
       container.innerHTML = '';
       timeline.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = 'bg-gray-50 border border-gray-200 rounded p-3';
+        div.className = 'bg-gray-50 border border-gray-200 rounded p-3 sortable-item';
+        div.dataset.index = index;
+        div.dataset.list = 'timelineData';
                  div.innerHTML = \`
-           <div class="flex flex-wrap gap-2">
+           <div class="flex flex-wrap gap-2 items-center">
+             <span draggable="true" class="sort-handle mr-1 select-none" title="拖动排序"><i class="fas fa-grip-vertical"></i></span>
              <input type="text" value="\${item.title}" onchange="updateTimelineTitle(\${index}, this.value)" 
                     placeholder="事件标题" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <input type="date" value="\${item.date}" onchange="updateTimelineDate(\${index}, this.value)" 
                     class="form-input w-auto px-2 py-1 rounded text-sm">
+             <button onclick="moveItem('timelineData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
+                     class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+               <i class="fas fa-arrow-up"></i>
+             </button>
+             <button onclick="moveItem('timelineData', \${index}, 1)" title="下移" \${index === timeline.length - 1 ? 'disabled' : ''}
+                     class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+               <i class="fas fa-arrow-down"></i>
+             </button>
              <button onclick="removeTimelineItem(\${index})" 
                      class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs whitespace-nowrap">
                <i class="fas fa-trash mr-1"></i>删除
@@ -931,15 +960,26 @@ function getManagementPage() {
       container.innerHTML = '';
       projects.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = 'bg-gray-50 border border-gray-200 rounded p-3';
+        div.className = 'bg-gray-50 border border-gray-200 rounded p-3 sortable-item';
+        div.dataset.index = index;
+        div.dataset.list = 'projectsData';
                  div.innerHTML = \`
-           <div class="flex flex-wrap gap-2 mb-2">
+           <div class="flex flex-wrap gap-2 mb-2 items-center">
+             <span draggable="true" class="sort-handle mr-1 select-none" title="拖动排序"><i class="fas fa-grip-vertical"></i></span>
              <input type="text" value="\${item.name}" onchange="updateProjectName(\${index}, this.value)" 
                     placeholder="项目名称" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <input type="text" value="\${item.url}" onchange="updateProjectUrl(\${index}, this.value)" 
                     placeholder="项目链接" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <input type="text" value="\${item.icon}" data-project-icon-index="\${index}" oninput="updateProjectIcon(\${index}, this.value)"
                     placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
+             <button onclick="moveItem('projectsData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
+                     class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+               <i class="fas fa-arrow-up"></i>
+             </button>
+             <button onclick="moveItem('projectsData', \${index}, 1)" title="下移" \${index === projects.length - 1 ? 'disabled' : ''}
+                     class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+               <i class="fas fa-arrow-down"></i>
+             </button>
              <button onclick="removeProject(\${index})" 
                      class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs whitespace-nowrap">
                <i class="fas fa-trash mr-1"></i>删除
@@ -958,15 +998,26 @@ function getManagementPage() {
       container.innerHTML = '';
       sites.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = 'bg-gray-50 border border-gray-200 rounded p-3';
+        div.className = 'bg-gray-50 border border-gray-200 rounded p-3 sortable-item';
+        div.dataset.index = index;
+        div.dataset.list = 'sitesData';
                  div.innerHTML = \`
-           <div class="flex flex-wrap gap-2 mb-2">
+           <div class="flex flex-wrap gap-2 mb-2 items-center">
+             <span draggable="true" class="sort-handle mr-1 select-none" title="拖动排序"><i class="fas fa-grip-vertical"></i></span>
              <input type="text" value="\${item.name}" onchange="updateSiteName(\${index}, this.value)" 
                     placeholder="站点名称" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <input type="text" value="\${item.url}" onchange="updateSiteUrl(\${index}, this.value)" 
                     placeholder="站点链接" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
              <input type="text" value="\${item.icon}" data-site-icon-index="\${index}" oninput="updateSiteIcon(\${index}, this.value)"
                     placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 min-w-0 px-2 py-1 rounded text-sm">
+             <button onclick="moveItem('sitesData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
+                     class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+               <i class="fas fa-arrow-up"></i>
+             </button>
+             <button onclick="moveItem('sitesData', \${index}, 1)" title="下移" \${index === sites.length - 1 ? 'disabled' : ''}
+                     class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+               <i class="fas fa-arrow-down"></i>
+             </button>
              <button onclick="removeSite(\${index})" 
                      class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs whitespace-nowrap">
                <i class="fas fa-trash mr-1"></i>删除
@@ -985,13 +1036,24 @@ function getManagementPage() {
       container.innerHTML = '';
       skills.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = 'bg-gray-50 border border-gray-200 rounded p-3';
+        div.className = 'bg-gray-50 border border-gray-200 rounded p-3 sortable-item';
+        div.dataset.index = index;
+        div.dataset.list = 'skillsData';
         div.innerHTML = \`
-          <div class="flex gap-3">
+          <div class="flex gap-3 items-center">
+            <span draggable="true" class="sort-handle select-none" title="拖动排序"><i class="fas fa-grip-vertical"></i></span>
             <input type="text" value="\${item.name}" onchange="updateSkillName(\${index}, this.value)" 
                    placeholder="技能名称" class="form-input flex-1 px-2 py-1 rounded text-sm">
             <input type="text" value="\${item.icon}" data-skill-icon-index="\${index}" oninput="updateSkillIcon(\${index}, this.value)"
                    placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 px-2 py-1 rounded text-sm">
+            <button onclick="moveItem('skillsData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
+                    class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+              <i class="fas fa-arrow-up"></i>
+            </button>
+            <button onclick="moveItem('skillsData', \${index}, 1)" title="下移" \${index === skills.length - 1 ? 'disabled' : ''}
+                    class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+              <i class="fas fa-arrow-down"></i>
+            </button>
             <button onclick="removeSkill(\${index})" 
                     class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs">
               <i class="fas fa-trash"></i>
@@ -1008,13 +1070,24 @@ function getManagementPage() {
       container.innerHTML = '';
       social.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = 'bg-gray-50 border border-gray-200 rounded p-3';
+        div.className = 'bg-gray-50 border border-gray-200 rounded p-3 sortable-item';
+        div.dataset.index = index;
+        div.dataset.list = 'socialData';
         div.innerHTML = \`
-          <div class="flex gap-3">
+          <div class="flex gap-3 items-center">
+            <span draggable="true" class="sort-handle select-none" title="拖动排序"><i class="fas fa-grip-vertical"></i></span>
             <input type="text" value="\${item.url}" onchange="updateSocialUrl(\${index}, this.value)" 
                    placeholder="链接地址" class="form-input flex-1 px-2 py-1 rounded text-sm">
             <input type="text" value="\${item.ico}" data-social-icon-index="\${index}" oninput="updateSocialIcon(\${index}, this.value)"
                    placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 px-2 py-1 rounded text-sm">
+            <button onclick="moveItem('socialData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
+                    class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+              <i class="fas fa-arrow-up"></i>
+            </button>
+            <button onclick="moveItem('socialData', \${index}, 1)" title="下移" \${index === social.length - 1 ? 'disabled' : ''}
+                    class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+              <i class="fas fa-arrow-down"></i>
+            </button>
             <button onclick="removeSocial(\${index})" 
                     class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs">
               <i class="fas fa-trash"></i>
@@ -1035,9 +1108,20 @@ function getManagementPage() {
       }
       tags.forEach((tag, index) => {
         const span = document.createElement('span');
-        span.className = 'inline-flex items-center bg-gray-100 text-gray-800 px-2 py-1 rounded text-sm';
+        span.className = 'inline-flex items-center bg-gray-100 text-gray-800 px-2 py-1 rounded text-sm sortable-item';
+        span.dataset.index = index;
+        span.dataset.list = 'tagsData';
         span.innerHTML = \`
+          <span draggable="true" class="sort-handle select-none mr-1" title="拖动排序"><i class="fas fa-grip-vertical text-xs"></i></span>
           \${tag}
+          <button onclick="moveItem('tagsData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
+                  class="sort-btn ml-1 text-gray-500 hover:text-gray-800">
+            <i class="fas fa-arrow-up text-xs"></i>
+          </button>
+          <button onclick="moveItem('tagsData', \${index}, 1)" title="下移" \${index === tags.length - 1 ? 'disabled' : ''}
+                  class="sort-btn ml-1 text-gray-500 hover:text-gray-800">
+            <i class="fas fa-arrow-down text-xs"></i>
+          </button>
           <button onclick="removeTag(\${index})" class="ml-1 text-red-500 hover:text-red-700">
             <i class="fas fa-times text-xs"></i>
           </button>
@@ -1132,6 +1216,119 @@ function getManagementPage() {
       currentData.data.socialData[index].ico = value;
     }
   
+    // ============ 排序功能 ============
+    // 各列表对应的渲染函数，排序后重新渲染以刷新序号
+    const SORTABLE_RENDERERS = {
+      timelineData: renderTimeline,
+      projectsData: renderProjects,
+      sitesData: renderSites,
+      skillsData: renderSkills,
+      socialData: renderSocial,
+      tagsData: renderTags
+    };
+
+    // 上移 / 下移：direction 为 -1 或 1
+    function moveItem(listKey, index, direction) {
+      const list = currentData.data[listKey];
+      if (!Array.isArray(list)) return;
+
+      const target = index + direction;
+      if (target < 0 || target >= list.length) return;
+
+      const [moved] = list.splice(index, 1);
+      list.splice(target, 0, moved);
+
+      const renderer = SORTABLE_RENDERERS[listKey];
+      if (renderer) renderer(list);
+    }
+
+    // 拖拽排序状态
+    let draggedItem = null;
+
+    function clearSortHighlight() {
+      document.querySelectorAll('.sort-over').forEach(el => el.classList.remove('sort-over'));
+    }
+
+    // 事件委托：重新渲染列表后无需重新绑定
+    document.addEventListener('dragstart', function(e) {
+      const handle = e.target.closest('.sort-handle');
+      if (!handle) return;
+
+      draggedItem = handle.closest('.sortable-item');
+      if (!draggedItem) return;
+
+      draggedItem.classList.add('sort-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      // Firefox 需要设置数据才会触发拖拽
+      e.dataTransfer.setData('text/plain', draggedItem.dataset.list + ':' + draggedItem.dataset.index);
+    });
+
+    document.addEventListener('dragend', function() {
+      if (draggedItem) draggedItem.classList.remove('sort-dragging');
+      clearSortHighlight();
+      draggedItem = null;
+    });
+
+    document.addEventListener('dragover', function(e) {
+      if (!draggedItem) return;
+      const list = e.target.closest('[data-sort-list]');
+      if (!list || list.dataset.sortList !== draggedItem.dataset.list) return;
+
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+
+      const target = e.target.closest('.sortable-item');
+      clearSortHighlight();
+      if (!target || target === draggedItem) return;
+      target.classList.add('sort-over');
+    });
+
+    document.addEventListener('drop', function(e) {
+      if (!draggedItem) return;
+      const list = e.target.closest('[data-sort-list]');
+      if (!list || list.dataset.sortList !== draggedItem.dataset.list) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const listKey = list.dataset.sortList;
+      const data = currentData.data[listKey];
+      if (!Array.isArray(data)) return;
+
+      const items = Array.from(list.querySelectorAll('.sortable-item'));
+      const fromIndex = items.indexOf(draggedItem);
+      if (fromIndex < 0) return;
+
+      const target = e.target.closest('.sortable-item');
+      let insertIndex;
+
+      if (!target || target === draggedItem) {
+        // 落在列表空白处：移动到末尾
+        insertIndex = data.length;
+      } else {
+        const toIndex = items.indexOf(target);
+        if (toIndex < 0) return;
+
+        // 移除源项后目标项的新下标
+        const newTarget = toIndex > fromIndex ? toIndex - 1 : toIndex;
+
+        // 依据鼠标落在目标项的上半部还是下半部，决定插入到目标之前还是之后
+        const rect = target.getBoundingClientRect();
+        const insertAfter = (e.clientY - rect.top) > rect.height / 2;
+
+        insertIndex = insertAfter ? newTarget + 1 : newTarget;
+      }
+
+      const [moved] = data.splice(fromIndex, 1);
+      data.splice(Math.max(0, Math.min(insertIndex, data.length)), 0, moved);
+
+      clearSortHighlight();
+      draggedItem = null;
+
+      const renderer = SORTABLE_RENDERERS[listKey];
+      if (renderer) renderer(data);
+    });
+
     // 删除函数
     function removeTimelineItem(index) {
       currentData.data.timelineData.splice(index, 1);
