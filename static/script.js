@@ -1466,6 +1466,7 @@ async function fetchDataAndUpdatePage() {
         updateProfileInfo(data.profileData);
         updateLocationInfo(data.locationData);
         updatePinnedBar(data.pinnedData);
+        updateMessages(data.messagesData, data.messagesSection);
         
         console.log('页面数据更新成功');
         
@@ -1533,6 +1534,106 @@ function createIconElement(iconValue, label = '链接图标') {
     fontIcon.className = icon || 'fas fa-link';
     fontIcon.setAttribute('aria-hidden', 'true');
     return fontIcon;
+}
+
+// 更新消息区（右侧内容区顶部的消息卡片列表）
+function updateMessages(messagesData, messagesSection) {
+    const section = document.getElementById('messages-section');
+    const grid = document.getElementById('messages-grid');
+    if (!section || !grid) return;
+
+    const config = messagesSection || {};
+    const list = Array.isArray(messagesData) ? messagesData : [];
+
+    // 过滤掉完全没有内容的条目
+    const valid = list.filter(item => {
+        if (!item) return false;
+        const title = (item.title || '').trim();
+        const desc = (item.desc || '').trim();
+        const url = (item.url || '').trim();
+        return !!(title || desc || url);
+    });
+
+    // 没有有效消息时整块隐藏
+    if (valid.length === 0) {
+        section.hidden = true;
+        grid.innerHTML = '';
+        return;
+    }
+
+    section.hidden = false;
+
+    const heading = document.getElementById('messages-heading');
+    if (heading) {
+        const title = (config.title || '').trim();
+        heading.textContent = title || '消息';
+    }
+
+    grid.innerHTML = '';
+
+    valid.forEach(item => {
+        const title = (item.title || '').trim();
+        const desc = (item.desc || '').trim();
+        const url = (item.url || '').trim();
+        const date = (item.date || '').trim();
+        const linkText = (item.linkText || '').trim() || (url ? '查看详情' : '');
+
+        const row = document.createElement('div');
+        row.className = 'message-item';
+
+        const iconBox = document.createElement('div');
+        iconBox.className = 'message-icon';
+        iconBox.appendChild(createIconElement(item.icon, title || '消息图标'));
+
+        const content = document.createElement('div');
+        content.className = 'message-content';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'message-title';
+        const titleText = document.createElement('span');
+        titleText.textContent = title;
+        titleRow.appendChild(titleText);
+        if (date) {
+            const dateTag = document.createElement('span');
+            dateTag.className = 'message-date';
+            dateTag.textContent = formatDateAPI(date);
+            titleRow.appendChild(dateTag);
+        }
+        if (!title) {
+            titleRow.hidden = true;
+        }
+
+        const descElement = document.createElement('div');
+        descElement.className = 'message-desc';
+        descElement.textContent = desc;
+
+        content.appendChild(titleRow);
+        content.appendChild(descElement);
+
+        if (url) {
+            const link = document.createElement('a');
+            link.className = 'message-link';
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+
+            const linkTextElement = document.createElement('span');
+            linkTextElement.className = 'message-link-text';
+            linkTextElement.textContent = linkText;
+            link.appendChild(linkTextElement);
+
+            const arrow = document.createElement('i');
+            arrow.className = 'fas fa-arrow-right';
+            arrow.setAttribute('aria-hidden', 'true');
+            link.appendChild(arrow);
+
+            content.appendChild(link);
+        }
+
+        row.appendChild(iconBox);
+        row.appendChild(content);
+        grid.appendChild(row);
+    });
 }
 
 // 更新项目展示

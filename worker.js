@@ -68,6 +68,10 @@ async function handleRequest(request) {
               link: '',
               linkText: ''
             },
+            messagesData: [],
+            messagesSection: {
+              title: '消息'
+            },
             ice: false,
             thema: false
           },
@@ -124,11 +128,13 @@ async function handleRequest(request) {
         })
       }
       // 设置默认字段
-      const requiredFields = ['github', 'web_info', 'quoteData', 'timelineData', 'projectsData', 'sitesData', 'skillsData', 'socialData', 'tagsData', 'imagesData', 'profileData', 'locationData', 'pinnedData', 'ice', 'thema'];
+      const requiredFields = ['github', 'web_info', 'quoteData', 'timelineData', 'projectsData', 'sitesData', 'skillsData', 'socialData', 'tagsData', 'imagesData', 'profileData', 'locationData', 'pinnedData', 'messagesData', 'messagesSection', 'ice', 'thema'];
       for (const field of requiredFields) {
         if (!(field in newData.data)) {
           if (field === 'pinnedData') {
             newData.data[field] = { enabled: true, title: '', message: '', image: '', link: '', linkText: '' };
+          } else if (field === 'messagesSection') {
+            newData.data[field] = { title: '消息' };
           } else if (field.endsWith('Data')) {
             newData.data[field] = [];
           } else if (field === 'web_info' || field === 'profileData' || field === 'locationData') {
@@ -632,6 +638,7 @@ function getManagementPage() {
             <button onclick="showTab('tags')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">标签</button>
             <button onclick="showTab('images')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">图片</button>
             <button onclick="showTab('pinned')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">置顶栏</button>
+            <button onclick="showTab('messages')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">消息</button>
             <button onclick="showTab('json')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">JSON</button>
             <div class="ml-auto flex items-center gap-2">
               <label class="inline-flex items-center text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded cursor-pointer">
@@ -805,6 +812,23 @@ function getManagementPage() {
           </div>
         </div>
 
+        <!-- 消息 -->
+        <div id="messages" class="tab-content p-4">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-medium text-gray-900">消息管理</h3>
+            <button onclick="addMessage()" class="btn px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded text-sm">
+              <i class="fas fa-plus mr-1"></i>添加
+            </button>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-sm text-gray-600 mb-1">消息区标题</label>
+              <input type="text" id="messagesTitle" class="form-input w-full px-3 py-2 rounded" placeholder="消息">
+            </div>
+          </div>
+          <div id="messagesList" class="space-y-3" data-sort-list="messagesData"></div>
+        </div>
+
         <!-- JSON编辑 -->
         <div id="json" class="tab-content p-4">
           <h3 class="font-medium text-gray-900 mb-4">JSON编辑器</h3>
@@ -966,12 +990,16 @@ function getManagementPage() {
       document.getElementById('pinnedLinkText').value = pinned.linkText || '';
       document.getElementById('pinnedEnabled').checked = pinned.enabled !== false;
 
+      // 填充消息区
+      document.getElementById('messagesTitle').value = data.messagesSection?.title || '';
+
       renderTimeline(data.timelineData || []);
       renderProjects(data.projectsData || []);
       renderSites(data.sitesData || []);
       renderSkills(data.skillsData || []);
       renderSocial(data.socialData || []);
       renderTags(data.tagsData || []);
+      renderMessages(data.messagesData || []);
     }
   
     // 渲染时间线
@@ -1184,7 +1212,76 @@ function getManagementPage() {
       });
     }
   
+    // 渲染消息
+    function renderMessages(messages) {
+      const container = document.getElementById('messagesList');
+      container.innerHTML = '';
+      if (!messages || messages.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-sm">暂无消息，点击右上角「添加」新建</p>';
+        return;
+      }
+      messages.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'bg-gray-50 border border-gray-200 rounded p-3 sortable-item';
+        div.dataset.index = index;
+        div.dataset.list = 'messagesData';
+        div.innerHTML = \`
+          <div class="flex gap-3 items-start">
+            <span draggable="true" class="sort-handle select-none mt-2" title="拖动排序"><i class="fas fa-grip-vertical"></i></span>
+            <div class="flex-1 space-y-2">
+              <div class="flex gap-2">
+                <input type="text" value="\${item.title || ''}" onchange="updateMessageTitle(\${index}, this.value)"
+                       placeholder="消息标题" class="form-input flex-1 px-2 py-1 rounded text-sm">
+                <input type="text" value="\${item.date || ''}" onchange="updateMessageDate(\${index}, this.value)"
+                       placeholder="日期(可选) 2026-01-01" class="form-input w-40 px-2 py-1 rounded text-sm">
+              </div>
+              <textarea onchange="updateMessageDesc(\${index}, this.value)"
+                        placeholder="消息简介" class="form-input w-full px-2 py-1 rounded text-sm h-16 resize-none">\${item.desc || ''}</textarea>
+              <div class="flex gap-2">
+                <input type="text" value="\${item.url || ''}" onchange="updateMessageUrl(\${index}, this.value)"
+                       placeholder="链接地址 https://..." class="form-input flex-1 px-2 py-1 rounded text-sm">
+                <input type="text" value="\${item.linkText || ''}" onchange="updateMessageLinkText(\${index}, this.value)"
+                       placeholder="链接文字(可选)" class="form-input w-40 px-2 py-1 rounded text-sm">
+              </div>
+              <div class="flex gap-2">
+                <input type="text" value="\${item.icon || ''}" data-message-icon-index="\${index}" oninput="updateMessageIcon(\${index}, this.value)"
+                       placeholder="图标 URL 或 Font Awesome 类名" class="form-input flex-1 px-2 py-1 rounded text-sm">
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <button onclick="moveItem('messagesData', \${index}, -1)" title="上移" \${index === 0 ? 'disabled' : ''}
+                      class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+                <i class="fas fa-arrow-up"></i>
+              </button>
+              <button onclick="moveItem('messagesData', \${index}, 1)" title="下移" \${index === messages.length - 1 ? 'disabled' : ''}
+                      class="sort-btn px-1.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs">
+                <i class="fas fa-arrow-down"></i>
+              </button>
+              <button onclick="removeMessage(\${index})"
+                      class="btn px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        \`;
+        container.appendChild(div);
+      });
+    }
+
     // 添加函数
+    function addMessage() {
+      if (!currentData.data.messagesData) currentData.data.messagesData = [];
+      currentData.data.messagesData.push({
+        title: '新消息',
+        desc: '',
+        url: '',
+        linkText: '',
+        icon: 'fas fa-bullhorn',
+        date: new Date().toISOString().split('T')[0]
+      });
+      renderMessages(currentData.data.messagesData);
+    }
+
     function addTimelineItem() {
       if (!currentData.data.timelineData) currentData.data.timelineData = [];
       currentData.data.timelineData.push({ title: '新时间线', date: new Date().toISOString().split('T')[0] });
@@ -1227,6 +1324,28 @@ function getManagementPage() {
     }
   
     // 更新函数
+    function updateMessageTitle(index, value) {
+      currentData.data.messagesData[index].title = value;
+    }
+    function updateMessageDesc(index, value) {
+      currentData.data.messagesData[index].desc = value;
+    }
+    function updateMessageUrl(index, value) {
+      currentData.data.messagesData[index].url = value;
+    }
+    function updateMessageLinkText(index, value) {
+      currentData.data.messagesData[index].linkText = value;
+    }
+    function updateMessageDate(index, value) {
+      currentData.data.messagesData[index].date = value;
+    }
+    function updateMessageIcon(index, value) {
+      currentData.data.messagesData[index].icon = value;
+    }
+    function removeMessage(index) {
+      currentData.data.messagesData.splice(index, 1);
+      renderMessages(currentData.data.messagesData);
+    }
     function updateTimelineTitle(index, value) {
       currentData.data.timelineData[index].title = value;
     }
@@ -1278,7 +1397,8 @@ function getManagementPage() {
       sitesData: renderSites,
       skillsData: renderSkills,
       socialData: renderSocial,
-      tagsData: renderTags
+      tagsData: renderTags,
+      messagesData: renderMessages
     };
 
     // 上移 / 下移：direction 为 -1 或 1
@@ -1426,6 +1546,7 @@ function getManagementPage() {
       syncIconInputs('data-site-icon-index', currentData.data.sitesData, 'icon');
       syncIconInputs('data-skill-icon-index', currentData.data.skillsData, 'icon');
       syncIconInputs('data-social-icon-index', currentData.data.socialData, 'ico');
+      syncIconInputs('data-message-icon-index', currentData.data.messagesData, 'icon');
 
       currentData.data.github = document.getElementById('github').value;
       currentData.data.web_info = {
@@ -1459,6 +1580,11 @@ function getManagementPage() {
         image: document.getElementById('pinnedImage').value.trim(),
         link: document.getElementById('pinnedLink').value.trim(),
         linkText: document.getElementById('pinnedLinkText').value.trim()
+      };
+
+      // 收集消息区数据
+      currentData.data.messagesSection = {
+        title: document.getElementById('messagesTitle').value.trim()
       };
 
       const avatar = document.getElementById('avatar').value;
