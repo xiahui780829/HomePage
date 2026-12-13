@@ -1465,6 +1465,7 @@ async function fetchDataAndUpdatePage() {
         updateWebInfo(data.web_info);
         updateProfileInfo(data.profileData);
         updateLocationInfo(data.locationData);
+        updatePinnedBar(data.pinnedData);
         
         console.log('页面数据更新成功');
         
@@ -1919,6 +1920,80 @@ function updateLocationInfo(locationData) {
         if (workStatusElement) {
             workStatusElement.textContent = locationData.workStatus;
             console.log('工作状态已更新为:', locationData.workStatus);
+        }
+    }
+}
+
+// 更新置顶栏（左侧栏顶部的自定义公告）
+function updatePinnedBar(pinnedData) {
+    const section = document.getElementById('pinned-section');
+    if (!section) return;
+
+    // 未配置时保持隐藏
+    if (!pinnedData || pinnedData.enabled === false) {
+        section.hidden = true;
+        return;
+    }
+
+    const title = (pinnedData.title || '').trim();
+    const message = (pinnedData.message || '').trim();
+    const image = (pinnedData.image || '').trim();
+    const link = (pinnedData.link || '').trim();
+    const linkText = (pinnedData.linkText || '').trim() || '查看详情';
+
+    // 标题、消息、图片、链接都没有内容时隐藏整个置顶栏
+    if (!title && !message && !image && !link) {
+        section.hidden = true;
+        return;
+    }
+
+    section.hidden = false;
+
+    const titleElement = document.getElementById('pinned-title');
+    if (titleElement) {
+        titleElement.textContent = title;
+    }
+    const titleRow = section.querySelector('.pinned-title');
+    if (titleRow) {
+        titleRow.hidden = !title;
+    }
+
+    const messageElement = document.getElementById('pinned-message');
+    if (messageElement) {
+        messageElement.textContent = message;
+    }
+
+    const media = document.getElementById('pinned-media');
+    const imageElement = document.getElementById('pinned-image');
+    if (media && imageElement) {
+        if (image) {
+            imageElement.src = image;
+            imageElement.alt = title || '置顶图片';
+            media.hidden = false;
+            // 图片加载失败时隐藏图片区域，只保留文字
+            imageElement.onerror = function() {
+                media.hidden = true;
+            };
+            imageElement.onload = function() {
+                media.hidden = false;
+            };
+        } else {
+            imageElement.removeAttribute('src');
+            media.hidden = true;
+        }
+    }
+
+    const linkElement = document.getElementById('pinned-link');
+    const linkTextElement = document.getElementById('pinned-link-text');
+    if (linkElement) {
+        if (link) {
+            linkElement.href = link;
+            linkElement.hidden = false;
+            if (linkTextElement) {
+                linkTextElement.textContent = linkText;
+            }
+        } else {
+            linkElement.hidden = true;
         }
     }
 }

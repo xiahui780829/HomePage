@@ -12,6 +12,24 @@
     <div class="main-container">
         <!-- 左侧个人信息 -->
         <aside class="sidebar">
+            <!-- 置顶栏：可自定义标题、消息与图片 -->
+            <section class="pinned-section" id="pinned-section" hidden>
+                <div class="pinned-media" id="pinned-media">
+                    <img class="pinned-image" id="pinned-image" src="" alt="置顶图片">
+                </div>
+                <div class="pinned-body">
+                    <div class="pinned-title">
+                        <i class="fas fa-thumbtack" aria-hidden="true"></i>
+                        <span id="pinned-title"></span>
+                    </div>
+                    <div class="pinned-message" id="pinned-message"></div>
+                    <a class="pinned-link" id="pinned-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                        <span id="pinned-link-text">查看详情</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </section>
+
             <section class="profile-section">
                 <div class="profile-avatar">
                     <img src="" alt="头像">

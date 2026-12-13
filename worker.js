@@ -60,6 +60,14 @@ async function handleRequest(request) {
             imagesData: [],
             profileData: {},
             locationData: {},
+            pinnedData: {
+              enabled: true,
+              title: '',
+              message: '',
+              image: '',
+              link: '',
+              linkText: ''
+            },
             ice: false,
             thema: false
           },
@@ -116,10 +124,12 @@ async function handleRequest(request) {
         })
       }
       // 设置默认字段
-      const requiredFields = ['github', 'web_info', 'quoteData', 'timelineData', 'projectsData', 'sitesData', 'skillsData', 'socialData', 'tagsData', 'imagesData', 'profileData', 'locationData', 'ice', 'thema'];
+      const requiredFields = ['github', 'web_info', 'quoteData', 'timelineData', 'projectsData', 'sitesData', 'skillsData', 'socialData', 'tagsData', 'imagesData', 'profileData', 'locationData', 'pinnedData', 'ice', 'thema'];
       for (const field of requiredFields) {
         if (!(field in newData.data)) {
-          if (field.endsWith('Data')) {
+          if (field === 'pinnedData') {
+            newData.data[field] = { enabled: true, title: '', message: '', image: '', link: '', linkText: '' };
+          } else if (field.endsWith('Data')) {
             newData.data[field] = [];
           } else if (field === 'web_info' || field === 'profileData' || field === 'locationData') {
             newData.data[field] = {};
@@ -621,6 +631,7 @@ function getManagementPage() {
             <button onclick="showTab('social')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">社交</button>
             <button onclick="showTab('tags')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">标签</button>
             <button onclick="showTab('images')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">图片</button>
+            <button onclick="showTab('pinned')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">置顶栏</button>
             <button onclick="showTab('json')" class="tab-button px-3 py-1.5 border border-gray-300 rounded text-sm">JSON</button>
             <div class="ml-auto flex items-center gap-2">
               <label class="inline-flex items-center text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded cursor-pointer">
@@ -760,6 +771,40 @@ function getManagementPage() {
           </div>
         </div>
   
+        <!-- 置顶栏 -->
+        <div id="pinned" class="tab-content p-4">
+          <h3 class="font-medium text-gray-900 mb-1">置顶栏设置</h3>
+          <p class="text-sm text-gray-500 mb-4">显示在页面左侧栏顶部的公告卡片，支持自定义标题、消息、图片和跳转链接。</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-gray-600 mb-1">置顶标题</label>
+              <input type="text" id="pinnedTitle" class="form-input w-full px-3 py-2 rounded" placeholder="置顶公告">
+            </div>
+            <div>
+              <label class="block text-sm text-gray-600 mb-1">置顶图片URL</label>
+              <input type="text" id="pinnedImage" class="form-input w-full px-3 py-2 rounded" placeholder="https://.../image.png">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-sm text-gray-600 mb-1">置顶消息</label>
+              <textarea id="pinnedMessage" class="form-input w-full px-3 py-2 rounded h-24 resize-none" placeholder="想对访客说的话..."></textarea>
+            </div>
+            <div>
+              <label class="block text-sm text-gray-600 mb-1">跳转链接（可选）</label>
+              <input type="text" id="pinnedLink" class="form-input w-full px-3 py-2 rounded" placeholder="https://...">
+            </div>
+            <div>
+              <label class="block text-sm text-gray-600 mb-1">链接文字</label>
+              <input type="text" id="pinnedLinkText" class="form-input w-full px-3 py-2 rounded" placeholder="查看详情">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="inline-flex items-center text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded cursor-pointer">
+                <input type="checkbox" id="pinnedEnabled" class="mr-2">
+                显示置顶栏
+              </label>
+            </div>
+          </div>
+        </div>
+
         <!-- JSON编辑 -->
         <div id="json" class="tab-content p-4">
           <h3 class="font-medium text-gray-900 mb-4">JSON编辑器</h3>
@@ -911,6 +956,15 @@ function getManagementPage() {
       const bgImage = data.imagesData?.find(img => img.bg_image);
       document.getElementById('avatar').value = avatar?.avatar || '';
       document.getElementById('bgImage').value = bgImage?.bg_image || '';
+
+      // 填充置顶栏
+      const pinned = data.pinnedData || {};
+      document.getElementById('pinnedTitle').value = pinned.title || '';
+      document.getElementById('pinnedMessage').value = pinned.message || '';
+      document.getElementById('pinnedImage').value = pinned.image || '';
+      document.getElementById('pinnedLink').value = pinned.link || '';
+      document.getElementById('pinnedLinkText').value = pinned.linkText || '';
+      document.getElementById('pinnedEnabled').checked = pinned.enabled !== false;
 
       renderTimeline(data.timelineData || []);
       renderProjects(data.projectsData || []);
@@ -1395,6 +1449,16 @@ function getManagementPage() {
       currentData.data.locationData = {
         place: document.getElementById('locationPlace').value,
         workStatus: document.getElementById('workStatus').value
+      };
+
+      // 收集置顶栏数据
+      currentData.data.pinnedData = {
+        enabled: !!document.getElementById('pinnedEnabled').checked,
+        title: document.getElementById('pinnedTitle').value.trim(),
+        message: document.getElementById('pinnedMessage').value.trim(),
+        image: document.getElementById('pinnedImage').value.trim(),
+        link: document.getElementById('pinnedLink').value.trim(),
+        linkText: document.getElementById('pinnedLinkText').value.trim()
       };
 
       const avatar = document.getElementById('avatar').value;
